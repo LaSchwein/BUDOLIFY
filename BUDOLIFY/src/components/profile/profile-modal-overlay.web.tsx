@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet as BaseStyleSheet, View } from 'react-native';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type ProfileModalOverlayProps = {
   children: ReactNode;
 };
 
 export function ProfileModalOverlay({ children }: ProfileModalOverlayProps) {
+  useAppTheme();
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && router.canGoBack()) {
@@ -39,6 +41,9 @@ export function ProfileModalOverlay({ children }: ProfileModalOverlayProps) {
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   overlay: {

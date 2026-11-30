@@ -5,7 +5,7 @@ import {
   Image,
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   View,
   useWindowDimensions,
@@ -18,6 +18,7 @@ import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
 import type { Shop, ShopProduct } from '@/lib/shop-types';
 import type { StoreProduct } from '@/lib/storefront-types';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type PublicProduct = Pick<
   ShopProduct,
@@ -58,6 +59,7 @@ function formatPrice(price: number) {
 }
 
 export function PublicShopScreen({ slug }: { slug?: string }) {
+  useAppTheme();
   const width = useWindowDimensions().width;
   const { user, isLoading: isAuthLoading } = useAuth();
   const cart = useCart();
@@ -326,6 +328,9 @@ export function PublicShopScreen({ slug }: { slug?: string }) {
     </SafeArea>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: {

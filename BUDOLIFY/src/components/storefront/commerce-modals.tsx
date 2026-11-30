@@ -6,7 +6,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   TextInput,
   View,
@@ -15,6 +15,7 @@ import {
 import { SafeAreaView as SafeArea } from 'react-native-safe-area-context';
 
 import type { StoreProduct } from '@/lib/storefront-types';
+import { withThemeStyles, useAppTheme, adaptThemeColor } from '@/lib/theme';
 
 type BagLine = {
   product: StoreProduct;
@@ -28,6 +29,7 @@ export function CartIcon({
   color?: string;
   size?: number;
 }) {
+  useAppTheme();
   return (
     <View style={[styles.cartGlyph, { width: size, height: size }]} accessible={false}>
       <View style={[styles.cartHandle, { backgroundColor: color }]} />
@@ -59,6 +61,7 @@ export function ProductDetailsModal({
   onAddToCart,
   onCheckout,
 }: ProductDetailsModalProps) {
+  useAppTheme();
   const [isAdding, setIsAdding] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   if (!product) return null;
@@ -229,6 +232,7 @@ export function ShoppingBagModal({
   onQuantityChange,
   onOrderComplete,
 }: ShoppingBagModalProps) {
+  useAppTheme();
   const width = useWindowDimensions().width;
   const [slideX] = useState(() => new Animated.Value(width));
   const [stage, setStage] = useState<BagStage>('bag');
@@ -594,7 +598,7 @@ function CheckoutField({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#969287"
+        placeholderTextColor={adaptThemeColor('color', '#969287')}
         keyboardType={keyboardType}
         autoComplete={autoComplete}
         style={styles.checkoutInput}
@@ -609,6 +613,9 @@ function formatPrice(price: number) {
     maximumFractionDigits: 2,
   })}`;
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   modalBackdrop: {

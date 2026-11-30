@@ -3,12 +3,13 @@ import type { PropsWithChildren } from 'react';
 import {
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { adaptThemeColor, withThemeStyles, useAppTheme } from '@/lib/theme';
 
 export const orderColors = {
   green: '#183d32',
@@ -37,6 +38,7 @@ export function OrderScreenFrame({
   title: string;
   description?: string;
 }>) {
+  useAppTheme();
   const width = useWindowDimensions().width;
 
   return (
@@ -76,14 +78,18 @@ const statusColors: Record<string, { background: string; foreground: string }> =
 };
 
 export function OrderStatusPill({ status }: { status: string }) {
+  useAppTheme();
   const colors = statusColors[status] ?? statusColors.placed;
   const label = status.replaceAll('_', ' ');
   return (
-    <View style={[styles.statusPill, { backgroundColor: colors.background }]}>
-      <Text style={[styles.statusText, { color: colors.foreground }]}>{label}</Text>
+    <View style={[styles.statusPill, { backgroundColor: adaptThemeColor('backgroundColor', colors.background) }]}>
+      <Text style={[styles.statusText, { color: adaptThemeColor('color', colors.foreground) }]}>{label}</Text>
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 export const orderStyles = StyleSheet.create({
   card: {

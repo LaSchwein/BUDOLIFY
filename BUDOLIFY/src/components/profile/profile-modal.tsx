@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import {
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
+  Switch,
   Text,
   View,
 } from 'react-native';
@@ -14,12 +15,13 @@ import { supabase } from '@/lib/supabase';
 
 import { ProfileAvatarPicker } from './profile-avatar-picker';
 import { ProfileField } from './profile-field';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type UserProfile = {
   id: string;
   email: string;
-  full_name: string;
-  phone: string;
+  full_name: string | null;
+  phone: string | null;
   avatar_path: string | null;
   avatar_url?: string;
   role: 'customer' | 'admin' | 'super_admin';
@@ -28,6 +30,7 @@ type UserProfile = {
 };
 
 export default function ProfileModal() {
+  const { isDark, setDarkMode } = useAppTheme();
   const { user, isLoading: isAuthLoading, signOut } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [fullName, setFullName] = useState('');
@@ -62,8 +65,8 @@ export default function ProfileModal() {
 
         const userProfile = data as UserProfile;
         setProfile(userProfile);
-        setFullName(userProfile.full_name);
-        setPhone(userProfile.phone);
+        setFullName(userProfile.full_name ?? '');
+        setPhone(userProfile.phone ?? '');
         if (userProfile.avatar_path) {
           const { data: signedUrlData, error: signedUrlError } = await supabase.storage
             .from('avatars')
@@ -101,8 +104,8 @@ export default function ProfileModal() {
       const { data, error } = await supabase
         .from('profiles')
         .update({
-          full_name: fullName.trim(),
-          phone: phone.trim(),
+          full_name: (fullName ?? '').trim(),
+          phone: (phone ?? '').trim(),
         })
         .eq('id', user.id)
         .select('*')
@@ -192,6 +195,21 @@ export default function ProfileModal() {
                   editable={false}
                 />
 
+                <View style={styles.appearanceSetting}>
+                  <View style={styles.appearanceCopy}>
+                    <Text style={styles.appearanceTitle}>Appearance</Text>
+                    <Text style={styles.appearanceDescription}>Dark mode</Text>
+                  </View>
+                  <Switch
+                    style={styles.appearanceSwitch}
+                    value={isDark}
+                    onValueChange={setDarkMode}
+                    accessibilityLabel="Toggle dark mode"
+                    trackColor={{ false: '#cbd5c3', true: '#4d7558' }}
+                    thumbColor={isDark ? '#d8ed80' : '#fffefa'}
+                  />
+                </View>
+
                 {errorMessage && <Text style={styles.errorMessage}>{errorMessage}</Text>}
                 {successMessage && <Text style={styles.successMessage}>{successMessage}</Text>}
 
@@ -222,7 +240,7 @@ export default function ProfileModal() {
                 {(profile?.role === 'admin' || profile?.role === 'super_admin') && (
                   <Pressable
                     style={styles.adminButton}
-                    onPress={() => router.push('/admin')}
+                    onPress={() => router.replace('/admin')}
                     accessibilityRole="button">
                     <Text style={styles.adminButtonText}>Open admin dashboard →</Text>
                   </Pressable>
@@ -245,6 +263,9 @@ export default function ProfileModal() {
     </SafeArea>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: {
@@ -310,6 +331,35 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginTop: 5,
     marginBottom: 20,
+  },
+  appearanceSetting: {
+    minHeight: 66,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#e7e5dc',
+    borderRadius: 14,
+    backgroundColor: '#f5f7f0',
+  },
+  appearanceCopy: {
+    flex: 1,
+    paddingRight: 12,
+  },
+  appearanceSwitch: {
+    transform: [{ translateY: 18 }],
+  },
+  appearanceTitle: {
+    color: '#193c31',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  appearanceDescription: {
+    color: '#687466',
+    fontSize: 11,
+    marginTop: 3,
   },
   loadingText: {
     color: '#687466',

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -16,8 +16,10 @@ import {
   orderStyles,
 } from '@/components/orders/order-ui';
 import { listMyOrders, type OrderRecord } from '@/lib/orders';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 export default function OrdersScreen() {
+  useAppTheme();
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -120,6 +122,9 @@ export default function OrdersScreen() {
     </OrderScreenFrame>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   state: {

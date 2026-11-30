@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet as BaseStyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/lib/supabase';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type CallbackState = 'processing' | 'success' | 'error';
 
@@ -20,6 +21,7 @@ function getCallbackParams(url: string) {
 }
 
 export default function AuthCallbackScreen() {
+  useAppTheme();
   const url = Linking.useURL();
   const processedUrl = useRef<string | null>(null);
   const [state, setState] = useState<CallbackState>('processing');
@@ -102,6 +104,9 @@ export default function AuthCallbackScreen() {
     </SafeAreaView>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, justifyContent: 'center', backgroundColor: '#f8f7f2', padding: 20 },

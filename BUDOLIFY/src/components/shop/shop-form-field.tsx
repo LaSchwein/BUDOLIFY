@@ -1,4 +1,5 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet as BaseStyleSheet, Text, TextInput, View } from 'react-native';
+import { withThemeStyles, useAppTheme, adaptThemeColor } from '@/lib/theme';
 
 type ShopFormFieldProps = {
   label: string;
@@ -19,6 +20,7 @@ export function ShopFormField({
   keyboardType = 'default',
   autoCapitalize,
 }: ShopFormFieldProps) {
+  useAppTheme();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -26,7 +28,7 @@ export function ShopFormField({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder ?? label}
-        placeholderTextColor="#85877e"
+        placeholderTextColor={adaptThemeColor('color', '#85877e')}
         multiline={multiline}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
@@ -36,6 +38,9 @@ export function ShopFormField({
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   field: {

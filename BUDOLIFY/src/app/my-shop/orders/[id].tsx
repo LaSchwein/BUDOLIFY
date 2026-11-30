@@ -5,7 +5,7 @@ import {
   Image,
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   TextInput,
   View,
@@ -25,8 +25,10 @@ import {
   type OrderRecord,
   type OrderStatus,
 } from '@/lib/orders';
+import { withThemeStyles, useAppTheme, adaptThemeColor } from '@/lib/theme';
 
 export default function ShopOrderDetailScreen() {
+  useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [courier, setCourier] = useState('');
@@ -192,7 +194,7 @@ export default function ShopOrderDetailScreen() {
                       value={courier}
                       onChangeText={setCourier}
                       placeholder="e.g. J&T Express"
-                      placeholderTextColor={orderColors.muted}
+                      placeholderTextColor={adaptThemeColor('color', orderColors.muted)}
                       maxLength={100}
                       accessibilityLabel="Courier name"
                     />
@@ -204,7 +206,7 @@ export default function ShopOrderDetailScreen() {
                       value={trackingNumber}
                       onChangeText={setTrackingNumber}
                       placeholder="Enter tracking number"
-                      placeholderTextColor={orderColors.muted}
+                      placeholderTextColor={adaptThemeColor('color', orderColors.muted)}
                       maxLength={160}
                       accessibilityLabel="Tracking number"
                     />
@@ -250,6 +252,9 @@ export default function ShopOrderDetailScreen() {
     </SafeAreaView>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: {

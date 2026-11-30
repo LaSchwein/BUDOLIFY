@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import {
   Platform,
   Pressable,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -13,6 +13,7 @@ import {
   getShopImageContentType,
   MAX_SHOP_IMAGE_SIZE,
 } from '@/lib/shop-images';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type ShopImagePickerProps = {
   asset: ImagePicker.ImagePickerAsset | null;
@@ -27,6 +28,7 @@ export function ShopImagePicker({
   label,
   onChange,
 }: ShopImagePickerProps) {
+  useAppTheme();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectedPreviewUri, setSelectedPreviewUri] = useState<string | null>(null);
 
@@ -175,6 +177,9 @@ export function ShopImagePicker({
     </>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   container: {

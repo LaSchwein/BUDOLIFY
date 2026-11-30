@@ -5,7 +5,7 @@ import {
   Pressable,
   ScrollView,
   type ScrollViewInstance,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   TextInput,
   View,
@@ -22,12 +22,14 @@ import { useCart } from '@/lib/cart';
 import { getShopImageUrl } from '@/lib/shop-images';
 import { supabase } from '@/lib/supabase';
 import type { StoreProduct } from '@/lib/storefront-types';
+import { withThemeStyles, useAppTheme, adaptThemeColor } from '@/lib/theme';
 
 const baseCategories = ['All finds', 'Tech', 'Style', 'Home', 'Everyday'];
 
 const formatPrice = (price: number) => `₱${price.toLocaleString('en-PH')}`;
 
 export default function StorefrontScreen() {
+  useAppTheme();
   const { user, isLoading: isAuthLoading } = useAuth();
   const cart = useCart();
   const width = useWindowDimensions().width;
@@ -271,7 +273,7 @@ export default function StorefrontScreen() {
             value={query}
             onChangeText={setQuery}
             placeholder="Search for a good find..."
-            placeholderTextColor="#85877e"
+            placeholderTextColor={adaptThemeColor('color', '#85877e')}
             style={styles.searchInput}
             returnKeyType="search"
           />
@@ -578,6 +580,9 @@ export default function StorefrontScreen() {
     </SafeArea>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: {

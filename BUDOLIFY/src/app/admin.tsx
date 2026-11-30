@@ -4,7 +4,7 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   TextInput,
   View,
@@ -13,6 +13,7 @@ import { SafeAreaView as SafeArea } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
+import { withThemeStyles, useAppTheme, adaptThemeColor } from '@/lib/theme';
 
 type UserRole = 'customer' | 'admin' | 'super_admin';
 
@@ -59,6 +60,7 @@ type ConfirmAction = {
 const roles: UserRole[] = ['customer', 'admin', 'super_admin'];
 
 export default function AdminScreen() {
+  useAppTheme();
   const { user, isLoading: isAuthLoading } = useAuth();
   const [profiles, setProfiles] = useState<ManagedProfile[]>([]);
   const [shops, setShops] = useState<AdminShop[]>([]);
@@ -434,7 +436,7 @@ export default function AdminScreen() {
                   ? 'Search shops by name or slug...'
                   : 'Search products by name, category, or shop...'
             }
-            placeholderTextColor="#85877e"
+            placeholderTextColor={adaptThemeColor('color', '#85877e')}
             style={styles.searchInput}
           />
 
@@ -795,12 +797,15 @@ function AdminField({ label, value, onChangeText, autoCapitalize }: AdminFieldPr
         onChangeText={onChangeText}
         autoCapitalize={autoCapitalize}
         placeholder={label}
-        placeholderTextColor="#85877e"
+        placeholderTextColor={adaptThemeColor('color', '#85877e')}
         style={styles.fieldInput}
       />
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: {

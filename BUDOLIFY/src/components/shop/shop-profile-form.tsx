@@ -1,12 +1,13 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet as BaseStyleSheet, Switch, Text, View } from 'react-native';
 
 import { getShopImageUrl } from '@/lib/shop-images';
 import type { Shop, ShopDraft } from '@/lib/shop-types';
 
 import { ShopFormField } from './shop-form-field';
 import { ShopImagePicker } from './shop-image-picker';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type ShopProfileFormProps = {
   shop?: Shop | null;
@@ -27,6 +28,7 @@ export function ShopProfileForm({
   contactEmail,
   onSubmit,
 }: ShopProfileFormProps) {
+  useAppTheme();
   const [name, setName] = useState(shop?.name ?? '');
   const [slug, setSlug] = useState(shop?.slug ?? '');
   const [slugEdited, setSlugEdited] = useState(Boolean(shop));
@@ -153,6 +155,9 @@ export function ShopProfileForm({
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   form: {

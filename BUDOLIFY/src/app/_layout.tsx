@@ -1,14 +1,19 @@
 import { Stack } from 'expo-router';
 import { Platform } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 import { AuthProvider } from '@/lib/auth-context';
+import { ThemeProvider, useAppTheme } from '@/lib/theme';
 
 export const unstable_settings = { anchor: 'index' };
 
-export default function RootLayout() {
+function AppNavigator() {
+  const { isDark } = useAppTheme();
   return (
-    <AuthProvider>
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="admin" options={{ presentation: 'card' }} />
         <Stack.Screen
           name="profile"
           options={{
@@ -17,6 +22,16 @@ export default function RootLayout() {
           }}
         />
       </Stack>
-    </AuthProvider>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <AppNavigator />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

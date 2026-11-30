@@ -7,7 +7,7 @@ import {
   Modal,
   Platform,
   Pressable,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -27,10 +27,12 @@ import {
   type OrderRecord,
   type OrderStatus,
 } from '@/lib/orders';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 const cancellableStatuses: OrderStatus[] = ['placed', 'confirmed', 'packed'];
 
 export default function OrderDetailScreen() {
+  useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -309,6 +311,9 @@ export default function OrderDetailScreen() {
     </OrderScreenFrame>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   state: {

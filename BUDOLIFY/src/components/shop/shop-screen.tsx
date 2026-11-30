@@ -6,7 +6,7 @@ import {
   Image,
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -22,6 +22,7 @@ import {
 } from '@/lib/shop-images';
 import { supabase } from '@/lib/supabase';
 import type { Shop, ShopDraft, ShopProduct, ShopProductDraft } from '@/lib/shop-types';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type ShopTab = 'overview' | 'products' | 'settings';
 
@@ -74,6 +75,7 @@ function formatPrice(price: number) {
 }
 
 export default function ShopScreen() {
+  useAppTheme();
   const { user, isLoading: isAuthLoading } = useAuth();
   const [shop, setShop] = useState<Shop | null>(null);
   const [products, setProducts] = useState<ShopProduct[]>([]);
@@ -695,6 +697,9 @@ function ProductRow({
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: {

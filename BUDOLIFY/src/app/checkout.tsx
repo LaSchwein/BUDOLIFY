@@ -5,7 +5,7 @@ import {
   ActivityIndicator,
   Platform,
   Pressable,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   TextInput,
   View,
@@ -27,6 +27,7 @@ import {
   type AddressDraft,
   type SavedAddress,
 } from '@/lib/orders';
+import { withThemeStyles, useAppTheme, adaptThemeColor } from '@/lib/theme';
 
 const FREE_SHIPPING_THRESHOLD = 1500;
 const FLAT_SHIPPING_FEE = 99;
@@ -51,6 +52,7 @@ function createCheckoutRequestKey() {
 }
 
 export default function CheckoutScreen() {
+  useAppTheme();
   const { user, isLoading: isAuthLoading } = useAuth();
   const { selected } = useLocalSearchParams<{ selected?: string }>();
   const cart = useCart();
@@ -403,7 +405,7 @@ export default function CheckoutScreen() {
               value={note}
               onChangeText={setNote}
               placeholder="Anything your sellers should know? (optional)"
-              placeholderTextColor={orderColors.muted}
+              placeholderTextColor={adaptThemeColor('color', orderColors.muted)}
               multiline
               maxLength={1000}
               textAlignVertical="top"
@@ -484,6 +486,9 @@ function AddressField({
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   loading: {

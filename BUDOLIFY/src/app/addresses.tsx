@@ -3,7 +3,7 @@ import {
   ActivityIndicator,
   Modal,
   Pressable,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   TextInput,
   View,
@@ -21,6 +21,7 @@ import {
   type AddressDraft,
   type SavedAddress,
 } from '@/lib/orders';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 const blankDraft: AddressDraft = {
   full_name: '',
@@ -47,6 +48,7 @@ function toDraft(address: SavedAddress): AddressDraft {
 }
 
 export default function AddressesScreen() {
+  useAppTheme();
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -273,6 +275,9 @@ function AddressField({
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   state: {

@@ -1,12 +1,13 @@
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet as BaseStyleSheet, Switch, Text, View } from 'react-native';
 
 import { getShopImageUrl } from '@/lib/shop-images';
 import type { ShopProduct, ShopProductDraft } from '@/lib/shop-types';
 
 import { ShopFormField } from './shop-form-field';
 import { ShopImagePicker } from './shop-image-picker';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type ShopProductFormProps = {
   product: ShopProduct | null;
@@ -24,6 +25,7 @@ export function ShopProductForm({
   onCancel,
   onSubmit,
 }: ShopProductFormProps) {
+  useAppTheme();
   const [name, setName] = useState(product?.name ?? '');
   const [description, setDescription] = useState(product?.description ?? '');
   const [category, setCategory] = useState(product?.category ?? 'Everyday');
@@ -197,6 +199,9 @@ export function ShopProductForm({
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   form: {

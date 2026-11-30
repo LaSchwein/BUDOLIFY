@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   TextInput,
   View,
@@ -12,8 +13,10 @@ import { SafeAreaView as SafeArea } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
+import { withThemeStyles, useAppTheme, adaptThemeColor } from '@/lib/theme';
 
 export default function SignInScreen() {
+  useAppTheme();
   const { authError } = useAuth();
   const { next } = useLocalSearchParams<{ next?: string }>();
   const [isSignUp, setIsSignUp] = useState(false);
@@ -36,7 +39,11 @@ export default function SignInScreen() {
           password,
           options: {
             data: { full_name: fullName.trim() },
-            emailRedirectTo: 'budolify://auth/callback',
+            // A native deep link cannot be opened by a desktop browser. Send web
+            // signups back to the route served by the current app origin.
+            emailRedirectTo: Platform.OS === 'web'
+              ? `${window.location.origin}/auth/callback`
+              : 'budolify://auth/callback',
           },
         });
         if (error) throw error;
@@ -90,7 +97,7 @@ export default function SignInScreen() {
                 value={fullName}
                 onChangeText={setFullName}
                 placeholder="Your name"
-                placeholderTextColor="#85877e"
+                placeholderTextColor={adaptThemeColor('color', '#85877e')}
                 style={styles.input}
                 returnKeyType="next"
               />
@@ -106,7 +113,7 @@ export default function SignInScreen() {
               value={email}
               onChangeText={setEmail}
               placeholder="you@example.com"
-              placeholderTextColor="#85877e"
+              placeholderTextColor={adaptThemeColor('color', '#85877e')}
               style={styles.input}
               returnKeyType="next"
             />
@@ -120,7 +127,7 @@ export default function SignInScreen() {
               value={password}
               onChangeText={setPassword}
               placeholder="At least 8 characters"
-              placeholderTextColor="#85877e"
+              placeholderTextColor={adaptThemeColor('color', '#85877e')}
               style={styles.input}
               returnKeyType="done"
               onSubmitEditing={() => void submit()}
@@ -169,6 +176,9 @@ export default function SignInScreen() {
     </SafeArea>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: {

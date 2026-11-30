@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet as BaseStyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 type PaymentRecord = {
   checkout_group_id: string;
@@ -16,6 +17,7 @@ type PaymentRecord = {
 };
 
 export default function AdminPaymentsScreen() {
+  useAppTheme();
   const { user, isLoading: isAuthLoading } = useAuth();
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -130,6 +132,8 @@ export default function AdminPaymentsScreen() {
     </SafeAreaView>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#f8f7f2' },

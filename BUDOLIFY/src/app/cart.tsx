@@ -4,7 +4,7 @@ import {
   ActivityIndicator,
   Image,
   Pressable,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -17,11 +17,13 @@ import {
 } from '@/components/orders/order-ui';
 import { useAuth } from '@/lib/auth-context';
 import { useCart } from '@/lib/cart';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 const FREE_SHIPPING_THRESHOLD = 1500;
 const FLAT_SHIPPING_FEE = 99;
 
 export default function CartScreen() {
+  useAppTheme();
   const { user } = useAuth();
   const cart = useCart();
   const cartItems = cart.items;
@@ -297,6 +299,9 @@ export default function CartScreen() {
     </OrderScreenFrame>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   centerState: {

@@ -4,7 +4,7 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
-  StyleSheet,
+  StyleSheet as BaseStyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -19,6 +19,7 @@ import {
 import { useAuth } from '@/lib/auth-context';
 import { listShopOrders, type OrderRecord, type OrderStatus } from '@/lib/orders';
 import { supabase } from '@/lib/supabase';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 const filters: { label: string; value: OrderStatus | 'all' }[] = [
   { label: 'All', value: 'all' },
@@ -30,6 +31,7 @@ const filters: { label: string; value: OrderStatus | 'all' }[] = [
 ];
 
 export default function ShopOrdersScreen() {
+  useAppTheme();
   const { user, isLoading: isAuthLoading } = useAuth();
   const [shopId, setShopId] = useState<string | null>(null);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
@@ -189,6 +191,9 @@ export default function ShopOrdersScreen() {
     </SafeAreaView>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   safeArea: {

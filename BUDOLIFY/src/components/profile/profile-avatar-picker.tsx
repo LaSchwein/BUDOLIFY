@@ -1,8 +1,9 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet as BaseStyleSheet, Text, View } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
+import { withThemeStyles, useAppTheme } from '@/lib/theme';
 
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 const CONTENT_TYPE_BY_EXTENSION: Record<string, string> = {
@@ -26,6 +27,7 @@ export function ProfileAvatarPicker({
   avatarUri,
   onUploaded,
 }: ProfileAvatarPickerProps) {
+  useAppTheme();
   const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -43,22 +45,37 @@ export function ProfileAvatarPicker({
       if (result.canceled) return;
 
       const asset = result.assets[0];
+      if (!asset) throw new Error('No image was selected. Please choose it again.');
       if (asset.fileSize && asset.fileSize > MAX_AVATAR_SIZE) {
         throw new Error('Choose an image smaller than 5 MB.');
       }
 
-      const extension = asset.fileName?.split('.').pop()?.toLowerCase() ?? '';
-      const contentType =
-        asset.mimeType?.toLowerCase() ?? CONTENT_TYPE_BY_EXTENSION[extension];
+      // Editing can convert an iPhone HEIC photo into a JPEG while leaving
+      // the original filename or MIME type on the picker asset. Prefer the
+      // actual edited URI extension on native platforms.
+      const uri = asset.uri.split(/[?#]/, 1)[0];
+      const uriExtension = uri.split('.').pop()?.toLowerCase() ?? '';
+      const fileExtension = asset.fileName?.split('.').pop()?.toLowerCase() ?? '';
+      const mimeType = (value?: string | null) => value?.split(';', 1)[0].trim().toLowerCase();
+      const contentType = Platform.OS === 'web'
+        ? mimeType(asset.file?.type) ?? mimeType(asset.mimeType) ??
+          CONTENT_TYPE_BY_EXTENSION[uriExtension] ?? CONTENT_TYPE_BY_EXTENSION[fileExtension]
+        : CONTENT_TYPE_BY_EXTENSION[uriExtension] ?? mimeType(asset.mimeType) ??
+          CONTENT_TYPE_BY_EXTENSION[fileExtension];
       if (!contentType || !ALLOWED_CONTENT_TYPES.has(contentType)) {
         throw new Error('Choose a JPEG, PNG, or WebP image.');
       }
 
-      const response = await fetch(asset.uri);
-      if (!response.ok) {
-        throw new Error('Could not read the selected image. Please choose it again.');
+      let imageData: ArrayBuffer;
+      if (Platform.OS === 'web' && asset.file) {
+        imageData = await asset.file.arrayBuffer();
+      } else {
+        const response = await fetch(asset.uri);
+        if (!response.ok) {
+          throw new Error('Could not read the selected image. Please choose it again.');
+        }
+        imageData = await response.arrayBuffer();
       }
-      const imageData = await response.arrayBuffer();
       if (imageData.byteLength > MAX_AVATAR_SIZE) {
         throw new Error('Choose an image smaller than 5 MB.');
       }
@@ -92,9 +109,12 @@ export function ProfileAvatarPicker({
         setErrorMessage(`Picture uploaded, but its preview could not be loaded: ${signedUrlError.message}`);
       }
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Unable to upload the selected image.',
-      );
+      const detail = error instanceof Error
+        ? error.message
+        : error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
+          ? error.message
+          : 'Unable to upload the selected image. Please try again.';
+      setErrorMessage(detail);
     } finally {
       setIsUploading(false);
     }
@@ -125,6 +145,9 @@ export function ProfileAvatarPicker({
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   container: {

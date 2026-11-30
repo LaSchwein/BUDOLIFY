@@ -1,4 +1,5 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet as BaseStyleSheet, Text, TextInput, View } from 'react-native';
+import { withThemeStyles, useAppTheme, adaptThemeColor } from '@/lib/theme';
 
 type ProfileFieldProps = {
   label: string;
@@ -17,9 +18,10 @@ export function ProfileField({
   autoCapitalize,
   keyboardType,
 }: ProfileFieldProps) {
+  const { isDark } = useAppTheme();
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, isDark && styles.darkLabel]}>{label}</Text>
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -27,12 +29,20 @@ export function ProfileField({
         autoCapitalize={autoCapitalize}
         keyboardType={keyboardType}
         placeholder={label}
-        placeholderTextColor="#85877e"
-        style={[styles.input, !editable && styles.readOnlyInput]}
+      placeholderTextColor={isDark ? '#adb8aa' : adaptThemeColor('color', '#85877e')}
+        style={[
+          styles.input,
+          isDark && styles.darkInput,
+          !editable && styles.readOnlyInput,
+          isDark && !editable && styles.darkReadOnlyInput,
+        ]}
       />
     </View>
   );
 }
+
+const StyleSheet = withThemeStyles(BaseStyleSheet);
+
 
 const styles = StyleSheet.create({
   field: {
@@ -57,5 +67,17 @@ const styles = StyleSheet.create({
   readOnlyInput: {
     color: '#767c70',
     backgroundColor: '#f5f5ef',
+  },
+  darkInput: {
+    borderColor: '#39473e',
+    backgroundColor: '#19231e',
+    color: '#e2e9e0',
+  },
+  darkLabel: {
+    color: '#dce5d8',
+  },
+  darkReadOnlyInput: {
+    backgroundColor: '#232f28',
+    color: '#b8c3b4',
   },
 });
